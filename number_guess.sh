@@ -30,3 +30,26 @@ else
   echo "Welcome back, $USERNAME! You have played $GAMES_PLAYED games, and your best game took $BEST_GAME guesses."
 fi
 
+# Guessing loop 
+echo "Guess the secret number between 1 and 1000:"
+NUMBER_OF_GUESSES=0
+
+while true
+do
+  read GUESS
+
+  if [[ ! $GUESS =~ ^[0-9]+$ ]]
+  then
+    echo "That is not an integer, guess again:"
+  elif [[ $GUESS -lt $SECRET_NUMBER ]]
+  then
+    (( NUMBER_OF_GUESSES++ ))
+    echo "It's higher than that, guess again:"
+  elif [[ $GUESS -gt $SECRET_NUMBER ]]
+  then
+    (( NUMBER_OF_GUESSES++ ))
+    echo "It's lower than that, guess again:"
+  else
+    # Correct guess!
+    (( NUMBER_OF_GUESSES++ ))
+    echo "You guessed it in $NUMBER_OF_GUESSES tries. The secret number was $SECRET_NUMBER. Nice job!"
