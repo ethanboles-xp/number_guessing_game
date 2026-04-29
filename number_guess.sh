@@ -53,3 +53,16 @@ do
     # Correct guess!
     (( NUMBER_OF_GUESSES++ ))
     echo "You guessed it in $NUMBER_OF_GUESSES tries. The secret number was $SECRET_NUMBER. Nice job!"
+
+# Update database
+    NEW_GAMES=$(( GAMES_PLAYED + 1 ))
+    UPDATE_GAMES=$($PSQL "UPDATE users SET games_played=$NEW_GAMES WHERE user_id=$USER_ID")
+
+    if [[ -z $BEST_GAME || $NUMBER_OF_GUESSES -lt $BEST_GAME ]]
+    then
+      UPDATE_BEST=$($PSQL "UPDATE users SET best_game=$NUMBER_OF_GUESSES WHERE user_id=$USER_ID")
+    fi
+
+    break
+  fi
+done
