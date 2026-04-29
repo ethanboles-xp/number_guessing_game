@@ -5,3 +5,28 @@ PSQL="psql --username=freecodecamp --dbname=number_guess -t --no-align -c"
 # Generate secret number
 SECRET_NUMBER=$(( RANDOM % 1000 + 1 ))
 
+# Ask for username
+echo "Enter your username:"
+read USERNAME
+
+
+USER_DATA=$($PSQL "SELECT user_id, games_played, best_game FROM users WHERE username='$USERNAME'")
+
+if [[ -z $USER_DATA ]]
+then
+  # New user 
+  echo "Welcome, $USERNAME! It looks like this is your first time here."
+  # Insert the new user into the database
+  INSERT=$($PSQL "INSERT INTO users(username) VALUES('$USERNAME')")
+  # Fetch the new user's ID
+  USER_ID=$($PSQL "SELECT user_id FROM users WHERE username='$USERNAME'")
+  GAMES_PLAYED=0
+  BEST_GAME=""
+else
+  # Returning user 
+  USER_ID=$(echo $USER_DATA | cut -d'|' -f1)
+  GAMES_PLAYED=$(echo $USER_DATA | cut -d'|' -f2)
+  BEST_GAME=$(echo $USER_DATA | cut -d'|' -f3)
+  echo "Welcome back, $USERNAME! You have played $GAMES_PLAYED games, and your best game took $BEST_GAME guesses."
+fi
+
